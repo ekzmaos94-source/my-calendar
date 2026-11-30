@@ -25,7 +25,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#121316);--paper:light-dark(#f4f5f7,#1b1d22);--ink:light-dark(#16181d,#eceef2);
 --mute:light-dark(#646a75,#9aa1ad);--line:light-dark(#e3e5ea,#2b2e35);--red:light-dark(#d92d3a,#ff6b74);
---blue:light-dark(#2563d9,#6d9bff);--sel:light-dark(#16181d,#eceef2);--selInk:light-dark(#ffffff,#121316);--chip:light-dark(#2563d9,#6d9bff);
+--blue:light-dark(#2563d9,#6d9bff);--sel:light-dark(#16181d,#eceef2);--selInk:light-dark(#ffffff,#121316);--chip:light-dark(#2563d9,#3b74e8);--chip-span:light-dark(#c2410c,#c2410c);--tx-span:light-dark(#c2410c,#ff9a5c);--tx-rep:light-dark(#7c3aed,#b49cff);--chip-rep:light-dark(#7c3aed,#8b5cf6);
 --head:"Gothic A1",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -83,6 +83,10 @@ h1 small{display:block;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Go
 .flag{width:18px;height:12px;flex:none;border-radius:2px;box-shadow:0 0 0 .5px rgba(0,0,0,.25)}
 .hn{font-size:11px;font-weight:600;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:2px}
 .chip{font-size:12px;line-height:1.35;padding:2px 6px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;background:var(--chip)}
+.chip.span{background:var(--chip-span)}.chip.rep{background:var(--chip-rep)}
+.legend{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 14px;padding:10px 14px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--chip)}.legend .span{background:var(--chip-span)}.legend .rep{background:var(--chip-rep)}
+.tag.span{color:var(--tx-span)}.tag.rep{color:var(--tx-rep)}
 .more{font-size:12px;font-weight:700;color:var(--mute);padding-left:4px}.more.m{display:none}
 
 /* 옆 패널 */
@@ -185,6 +189,7 @@ h1{font-size:clamp(24px,7.4vw,32px)}
         <div class="mon"><button class="arw" id="mPrev" aria-label="이전 달">‹</button><b id="ym" role="button" tabindex="0" title="이번 달로"></b><button class="arw" id="mNext" aria-label="다음 달">›</button></div>
         <div class="dow"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
         <div class="grid" id="grid"></div>
+        <div class="legend" aria-hidden="true"><span><i></i>일정</span><span><i class="span"></i>여러 날</span><span><i class="rep"></i>반복</span></div>
       </section>
       <aside>
         <section class="panel" id="dayPanel" hidden></section>
@@ -347,7 +352,7 @@ function renderCal(){
     const k=key(d),w=d.getDay(),list=onDay(k),hs=holOn(k);
     const cls=['cell',d.getMonth()!==view.getMonth()&&'out',w===0&&'sun',w===6&&'sat',hs.length&&'hol',k===t&&'today',k===sel&&'on'].filter(Boolean).join(' ');
     const hol=hs.length?`<span class="hf">${[...new Set(hs.map(x=>x.c))].map(flag).join('')}<span class="hn">${hs.map(x=>esc(x.n)).filter((n,j,a)=>a.indexOf(n)===j).join(' · ')}</span></span>`:'';
-    const chips=list.slice(0,3).map((e,j)=>`<span class="chip${j?' x':''}">${e.start?'<span class="ct">'+esc(fmtT(e.start).replace(/^오[전후] /,''))+' </span>':''}${esc(e.title)}</span>`).join('');
+    const chips=list.slice(0,3).map((e,j)=>`<span class="chip${e.end?' span':e.rep?' rep':''}${j?' x':''}">${e.start?'<span class="ct">'+esc(fmtT(e.start).replace(/^오[전후] /,''))+' </span>':''}${esc(e.title)}</span>`).join('');
     const more=(list.length>1?`<span class="more m">+${list.length-1}</span>`:'')+(list.length>3?`<span class="more d">+${list.length-3}</span>`:'');
     const label=`${d.getMonth()+1}월 ${d.getDate()}일${hs.map(x=>', '+(x.c==='KR'?'한국 ':'미국 ')+x.n).join('')}, 일정 ${list.length}개`;
     h+=`<button class="${cls}" data-k="${k}" aria-label="${esc(label)}"><span class="num">${d.getDate()}</span>${hol}${chips}${more}</button>`;
@@ -377,7 +382,7 @@ function renderDay(){
   const list=onDay(sel),hs=holOn(sel);
   p.hidden=!list.length&&!hs.length;
   if(p.hidden){p.innerHTML='';return}
-  p.innerHTML=`<p class="sub" style="margin-bottom:4px">${md(sel)}${list.length?' 일정':''}</p>${hs.map(x=>`<p class="holl">${flag(x.c)}${esc(x.n)}</p>`).join('')}<ul class="list">${list.map(e=>`<li class="ev"><div class="time">${e.start?esc(fmtT(e.start)):'하루 종일'}</div><div><b>${esc(e.title)}</b>${e.rep?`<span class="tag">↻ ${esc(repText(e))}</span>`:''}${e.end?`<span class="tag">기간 ${esc(spanText(e))}</span>`:''}</div><button class="edit" data-id="${esc(e.id)}">수정</button></li>`).join('')}</ul>`;
+  p.innerHTML=`<p class="sub" style="margin-bottom:4px">${md(sel)}${list.length?' 일정':''}</p>${hs.map(x=>`<p class="holl">${flag(x.c)}${esc(x.n)}</p>`).join('')}<ul class="list">${list.map(e=>`<li class="ev"><div class="time">${e.start?esc(fmtT(e.start)):'하루 종일'}</div><div><b>${esc(e.title)}</b>${e.rep?`<span class="tag rep">↻ ${esc(repText(e))}</span>`:''}${e.end?`<span class="tag span">기간 ${esc(spanText(e))}</span>`:''}</div><button class="edit" data-id="${esc(e.id)}">수정</button></li>`).join('')}</ul>`;
 }
 
 // ================= 화면: 다가오는 7일 =================
