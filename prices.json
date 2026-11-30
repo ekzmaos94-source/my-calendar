@@ -1,27 +1,27 @@
 {
- "updated": "2026-11-28T12:12+09:00",
+ "updated": "2026-12-01T01:08+09:00",
  "items": [
   {
    "symbol": "379800.KS",
    "name": "KODEX 미국S&P500",
    "market": "KR",
    "currency": "KRW",
-   "date": "2026-11-27",
-   "close": 21990.0,
-   "prev": 21755.0,
-   "change": 235.0,
-   "changePct": 1.08
+   "date": "2026-11-30",
+   "close": 21915.0,
+   "prev": 21990.0,
+   "change": -75.0,
+   "changePct": -0.34
   },
   {
    "symbol": "381170.KS",
    "name": "TIGER 미국테크TOP10 INDXX",
    "market": "KR",
    "currency": "KRW",
-   "date": "2026-11-27",
-   "close": 27345.0,
-   "prev": 26790.0,
-   "change": 555.0,
-   "changePct": 2.07
+   "date": "2026-11-30",
+   "close": 27145.0,
+   "prev": 27345.0,
+   "change": -200.0,
+   "changePct": -0.73
   },
   {
    "symbol": "005930.KS",
@@ -50,11 +50,11 @@
    "name": "KODEX 미국AI전력핵심인프라",
    "market": "KR",
    "currency": "KRW",
-   "date": "2026-11-27",
-   "close": 13665.0,
-   "prev": 13210.0,
-   "change": 455.0,
-   "changePct": 3.44
+   "date": "2026-11-30",
+   "close": 13685.0,
+   "prev": 13665.0,
+   "change": 20.0,
+   "changePct": 0.15
   },
   {
    "symbol": "CVS",
