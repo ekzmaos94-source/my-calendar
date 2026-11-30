@@ -1,6 +1,7 @@
 # 관심 종목 종가를 매일 받아 prices.json으로 저장하는 자동 작업
-# GitHub은 매시 정각에 예약이 몰려 늦거나 빠질 수 있어서, 5분에 실행하고 35분 뒤 한 번 더 확인해요.
-# (바뀐 종가가 없으면 저장하지 않으니 두 번 돌아도 괜찮아요)
+# 주 실행: cron-job.org가 한국 시간 07:30(미국 종가)과 16:30(한국 종가)에 실행 신호를 보내요.
+# 아래 GitHub 예약은 예비용이에요. GitHub 예약은 늦거나 빠질 수 있어요.
+# (바뀐 종가가 없으면 저장하지 않으니 여러 번 돌아도 괜찮아요)
 name: 관심 종목 종가 업데이트
 
 on:
@@ -12,10 +13,15 @@ on:
     - cron: "40 22 * * 1-5"   #   └ 다시 확인 07:40
   push:
     paths: ["watchlist.json"]  # 종목 목록을 바꾸면 바로 실행
-  workflow_dispatch:           # Actions 탭에서 직접 실행 버튼
+  workflow_dispatch:           # Actions 탭의 실행 버튼, 그리고 cron-job.org의 실행 신호
 
 permissions:
   contents: write
+
+# 여러 실행이 겹치면 한 번에 하나씩 차례로 (저장할 때 서로 부딪히지 않게)
+concurrency:
+  group: prices
+  cancel-in-progress: false
 
 jobs:
   update:
@@ -49,4 +55,4 @@ jobs:
           git config user.name "price-bot"
           git config user.email "price-bot@users.noreply.github.com"
           git add prices.json
-          git diff --cached --quiet || (git commit -m "종가 업데이트" && git push)
+          git diff --cached --quiet || (git commit -m "종가 업데이트" && git pull --rebase && git push)
