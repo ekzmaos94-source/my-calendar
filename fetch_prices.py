@@ -87,12 +87,18 @@ def main():
         data = None
         for source, s in tries:
             try:
-                data = source(s)
-                sym = s
-                break
+                got = source(s)
+                # 한국 코드 6자리는 코스피(.KS)·코스닥(.KQ)을 둘 다 보고 더 최신 날짜를 씁니다
+                # (코스닥 종목도 .KS로 멈춘 데이터가 나오는 경우가 있어요)
+                if data is None or got["date"] > data["date"]:
+                    data, best = got, s
+                if not is_code:
+                    break
             except Exception as e:  # 다음 후보로
                 print(f"[{s}] {source.__name__} 실패: {e}", file=sys.stderr)
             time.sleep(1)
+        if data is not None:
+            sym = best
         if data is None:
             failed.append(sym)
             prev = next((old[k] for k in (sym, sym + ".KS", sym + ".KQ") if k in old), None)
