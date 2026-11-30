@@ -34,15 +34,24 @@ def from_yahoo(symbol):
         for t, c in zip(res["timestamp"], res["indicators"]["quote"][0]["close"])
         if c is not None
     ]
-    # 장중이면 마지막 줄은 아직 끝나지 않은 오늘 시세라서 뺍니다
     now = datetime.now(tz)
     period = (meta.get("currentTradingPeriod") or {}).get("regular") or {}
-    if rows and period and period.get("start", 0) <= now.timestamp() < period.get("end", 0):
-        if rows[-1][0] == now.date().isoformat():
-            rows.pop()
+    in_session = bool(period) and period.get("start", 0) <= now.timestamp() < period.get("end", 0)
+    # 장중이면 마지막 줄은 아직 끝나지 않은 오늘 시세라서 뺍니다
+    if rows and in_session and rows[-1][0] == now.date().isoformat():
+        rows.pop()
+    # 일봉에 그날 종가가 아직 안 올라왔으면(한국 일반 주식에서 늦게 확정되는 경우),
+    # Yahoo가 함께 주는 '정규장 마지막 가격과 시각'으로 채웁니다
+    note = "일봉"
+    rmt, rmp = meta.get("regularMarketTime"), meta.get("regularMarketPrice")
+    if rmt and rmp and not in_session:
+        d = datetime.fromtimestamp(rmt, tz).date().isoformat()
+        if rows and d > rows[-1][0]:
+            rows.append((d, rmp))
+            note = "정규장 마지막 가격"
     if len(rows) < 2:
         raise ValueError("종가 데이터가 부족해요")
-    return {"currency": meta.get("currency", ""), "date": rows[-1][0], "close": rows[-1][1], "prev": rows[-2][1]}
+    return {"currency": meta.get("currency", ""), "date": rows[-1][0], "close": rows[-1][1], "prev": rows[-2][1], "note": note}
 
 
 def from_stooq(symbol):
@@ -90,6 +99,7 @@ def main():
             if prev:  # 실패하면 예전 값을 그대로 둡니다
                 items.append({**prev, "name": name, "stale": True})
             continue
+        print(f"[{sym}] {data['date']} 종가 {data['close']} (전일 {data['prev']}, {data.get('note', 'Stooq')})")
         change = data["close"] - data["prev"]
         items.append({
             "symbol": sym, "name": name, "market": market, "currency": data["currency"],
