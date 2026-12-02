@@ -117,6 +117,10 @@ input,select{font-size:16px;min-height:44px;padding:8px 12px;border:1px solid va
 .tm{font-size:14px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 .row b{font-weight:500;overflow-wrap:anywhere}
 .upmore{padding-top:10px;border-top:2px solid var(--line)}.upmore .btn{width:100%}
+.login{margin-bottom:18px;border-width:2px}
+.sync{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:14px;color:var(--mute)}.sync b{color:var(--ink);overflow-wrap:anywhere}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:#2fa36b}.dot.wait{background:#e0a100}.dot.off{background:var(--mute)}
+#migrate:empty{display:none}#migrate{padding:12px 14px;margin-bottom:12px;border-radius:12px;background:var(--paper);font-size:14px}#migrate .btn{margin-top:8px}
 .pw{margin-bottom:10px}.pw span{font-weight:400;color:var(--mute);font-size:13px}
 .backup{display:flex;flex-wrap:wrap;gap:8px}.backup label.btn{display:inline-flex;align-items:center}.backup input[type=file]{display:none}
 
@@ -178,6 +182,16 @@ h1{font-size:clamp(24px,7.4vw,32px)}
   </header>
 
   <section id="tabCal" aria-label="일정">
+    <section class="panel login" id="login" hidden>
+      <h2>함께 쓰는 달력에 로그인</h2>
+      <p class="sub">로그인하면 피클님과 같은 달력을 함께 보고 고칠 수 있어요. 로그인 전에는 이 폰에만 저장돼요.</p>
+      <form id="loginForm" novalidate>
+        <label>이메일<input id="lgEmail" type="email" autocomplete="username" inputmode="email"></label>
+        <label>비밀번호<input id="lgPw" type="password" autocomplete="current-password"></label>
+        <p class="err" id="lgErr" hidden></p>
+        <div class="acts"><button type="button" class="btn" id="lgReset">비밀번호를 잊었어요</button><button class="btn pri" id="lgBtn">로그인</button></div>
+      </form>
+    </section>
     <form class="quick" id="quick" autocomplete="off">
       <input id="qIn" placeholder="예) ○○일 △△△과 점심" enterkeyhint="done" aria-label="일정을 한 줄로 입력">
       <button class="btn pri">추가</button>
@@ -198,9 +212,15 @@ h1{font-size:clamp(24px,7.4vw,32px)}
           <p class="sub">오늘부터 일주일 동안의 일정이에요.</p>
           <ul class="up" id="upcoming"></ul>
         </section>
+        <section class="panel" id="acct" hidden>
+          <h2>함께 쓰는 달력</h2>
+          <p class="sync" id="syncTxt"></p>
+          <div id="migrate"></div>
+          <div class="acts"><button class="btn" id="logout">로그아웃</button></div>
+        </section>
         <section class="panel">
           <h2>백업</h2>
-          <p class="sub">일정은 이 휴대폰에만 저장돼요. 가끔 백업 파일을 받아 두면 폰을 바꿔도 옮길 수 있어요. 비밀번호를 정하면 파일이 암호화돼서 비밀번호 없이는 아무도 열 수 없어요.</p>
+          <p class="sub"><span id="bkWhere">일정은 이 휴대폰에만 저장돼요.</span> 가끔 백업 파일을 받아 두면 만일을 대비할 수 있어요. 비밀번호를 정하면 파일이 암호화돼서 비밀번호 없이는 아무도 열 수 없어요.</p>
           <label class="pw">백업 비밀번호 <span>(선택 · 받을 때와 불러올 때 같은 비밀번호)</span><input type="password" id="bkPw" autocomplete="new-password" placeholder="비워 두면 암호 없이 저장"></label>
           <div class="backup"><button class="btn" id="exp">백업 파일 받기</button><label class="btn">백업 불러오기<input type="file" id="imp" accept=".json,application/json"></label></div>
         </section>
@@ -268,9 +288,13 @@ function reindex(){
     }
   }
 }
-function save(){reindex();if(!store.set('cal-events',events)){setStatus('저장 공간에 쓰지 못했어요. 사파리의 개인정보 보호 브라우징이 켜져 있는지 확인해 주세요.');return false}return true}
-const upsert=e=>{events=events.filter(x=>x.id!==e.id);events.push(e);return save()};
-const remove=id=>{events=events.filter(x=>x.id!==id);return save()};
+// 로그인 전: 이 폰(localStorage 'cal-events')에 저장 / 로그인 후: 공유 달력(Firestore)에 저장하고, 이 폰엔 사본만 둬요
+const cloud={ready:false,user:null,col:null,unsub:null,pending:false,offline:false};
+const docData=e=>{const o=JSON.parse(JSON.stringify(e));delete o.id;o.by=cloud.user?cloud.user.email:'';return o};
+function cloudErr(err){setStatus(err&&err.code==='permission-denied'?'공유 달력에 쓸 권한이 없어요. 허락된 계정으로 로그인했는지 확인해 주세요.':'공유 달력에 저장하지 못했어요. 인터넷이 연결되면 다시 시도해 주세요.')}
+function save(){reindex();if(cloud.user){store.set('cal-events-cloud',events);return true}if(!store.set('cal-events',events)){setStatus('저장 공간에 쓰지 못했어요. 사파리의 개인정보 보호 브라우징이 켜져 있는지 확인해 주세요.');return false}return true}
+const upsert=e=>{events=events.filter(x=>x.id!==e.id);events.push(e);if(cloud.user)cloud.col.doc(e.id).set(docData(e)).catch(cloudErr);return save()};
+const remove=id=>{events=events.filter(x=>x.id!==id);if(cloud.user)cloud.col.doc(id).delete().catch(cloudErr);return save()};
 function occurs({e,a},k,d){                 // 반복 일정이 k 날짜에 오는지
   if(k<e.date)return false;
   if(e.rep==='d')return true;
@@ -680,6 +704,7 @@ $('imp').onchange=async ev=>{
   if(!Array.isArray(raw))return setStatus(bad);
   const got=raw.map(r=>clean(r||{},String((r&&r.id)||''))).filter(e=>e&&/^[\w-]{1,40}$/.test(e.id));
   const ids=new Set(got.map(e=>e.id));events=events.filter(e=>!ids.has(e.id)).concat(got);
+  if(cloud.user)await pushAll(got);
   if(save()){setStatus('');render();toast('일정 '+got.length+'개를 불러왔어요.')}
 };
 
@@ -784,10 +809,85 @@ document.querySelector('.gnb').addEventListener('click',e=>{const b=e.target.clo
   try{history.replaceState(null,'',b.dataset.tab==='inv'?'#invest':location.pathname)}catch(_){}showTab(b.dataset.tab)});
 addEventListener('hashchange',()=>showTab(location.hash==='#invest'?'inv':'cal'));
 
+// ================= 함께 쓰는 달력 (Firebase) =================
+// firebase-config.js 파일이 있으면 켜지고, 없으면 지금처럼 이 폰에만 저장해요.
+// 누가 읽고 쓸 수 있는지는 Firebase 콘솔의 보안 규칙(허락한 이메일 두 개)에서 정해요.
+const FB='https://www.gstatic.com/firebasejs/10.14.1/firebase-';
+const loadScript=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)});
+async function pushAll(list){                       // 여러 일정을 한 번에 올리기 (최대 400개씩)
+  for(let i=0;i<list.length;i+=400){const b=firebase.firestore().batch();for(const e of list.slice(i,i+400))b.set(cloud.col.doc(e.id),docData(e));await b.commit()}
+}
+function localEvents(){const a=store.get('cal-events',[]);return(Array.isArray(a)?a:[]).map(r=>clean(r||{},String((r&&r.id)||''))).filter(Boolean)}
+function renderAccount(){
+  const on=cloud.ready&&!!cloud.user;
+  $('login').hidden=!cloud.ready||on;$('acct').hidden=!on;
+  $('bkWhere').textContent=on?'일정은 공유 달력에 저장되고 이 폰에도 사본이 있어요.':'일정은 이 휴대폰에만 저장돼요.';
+  if(!on){$('migrate').innerHTML='';return}
+  const st=cloud.offline?['off','오프라인이에요. 연결되면 자동으로 맞춰져요.']:cloud.pending?['wait','저장하는 중…']:['','모두 저장됐어요.'];
+  $('syncTxt').innerHTML=`<span class="dot ${st[0]}"></span><span><b>${esc(cloud.user.email)}</b><br>${st[1]}</span>`;
+  const mine=localEvents(),key='migrated-'+cloud.user.uid;
+  $('migrate').innerHTML=mine.length&&!store.get(key,0)?`로그인 전에 이 폰에만 저장해 둔 일정이 <b>${mine.length}개</b> 있어요. 공유 달력에 올릴까요?<br><button class="btn pri" id="migBtn">공유 달력에 올리기</button> <button class="btn" id="migNo">괜찮아요</button>`:'';
+}
+function startSync(){
+  if(cloud.unsub)cloud.unsub();
+  const cached=store.get('cal-events-cloud',null);
+  if(Array.isArray(cached)){events=cached.map(r=>clean(r||{},String((r&&r.id)||''))).filter(Boolean);reindex();render()}
+  cloud.unsub=cloud.col.onSnapshot({includeMetadataChanges:true},snap=>{
+    events=snap.docs.map(d=>clean(d.data()||{},d.id)).filter(Boolean);
+    cloud.pending=snap.metadata.hasPendingWrites;cloud.offline=snap.metadata.fromCache&&!navigator.onLine;
+    reindex();store.set('cal-events-cloud',events);
+    if(editing){renderCal();renderUp()}else render();
+    renderAccount();setStatus('');
+  },err=>{cloudErr(err);if(err&&err.code==='permission-denied')firebase.auth().signOut()});
+}
+function stopSync(){
+  if(cloud.unsub){cloud.unsub();cloud.unsub=null}
+  events=localEvents();reindex();render();
+}
+async function cloudInit(){
+  try{await loadScript('firebase-config.js')}catch(e){}
+  // firebase-config.js 안에 window.FIREBASE_CONFIG = {...} 또는 콘솔에서 복사한 const firebaseConfig = {...} 둘 다 돼요
+  const cfg=window.FIREBASE_CONFIG||(typeof firebaseConfig!=='undefined'?firebaseConfig:null);
+  if(!cfg||!cfg.apiKey)return;                       // 아직 설정 전
+  try{for(const m of['app','auth','firestore'])await loadScript(FB+m+'-compat.js')}
+  catch(e){setStatus('공유 달력에 연결하지 못했어요. 인터넷이 연결되면 앱을 다시 열어 주세요.');return}
+  firebase.initializeApp(cfg);
+  const db=firebase.firestore();
+  try{await db.enablePersistence({synchronizeTabs:true})}catch(e){}   // 오프라인에서도 보고 고칠 수 있게
+  cloud.col=db.collection('calendars').doc('main').collection('events');
+  cloud.ready=true;
+  firebase.auth().onAuthStateChanged(u=>{cloud.user=u;if(u)startSync();else stopSync();renderAccount()});
+}
+const authMsg=c=>({'auth/invalid-credential':'이메일이나 비밀번호가 맞지 않아요.','auth/wrong-password':'이메일이나 비밀번호가 맞지 않아요.','auth/user-not-found':'등록되지 않은 이메일이에요.','auth/invalid-email':'이메일 주소를 확인해 주세요.','auth/too-many-requests':'시도가 너무 많았어요. 잠시 뒤에 다시 해 주세요.','auth/network-request-failed':'인터넷 연결을 확인해 주세요.','auth/user-disabled':'사용이 중지된 계정이에요.'}[c]||'로그인하지 못했어요. 다시 시도해 주세요.');
+const lgFail=m=>{$('lgErr').textContent=m;$('lgErr').hidden=!m};
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const em=$('lgEmail').value.trim(),pw=$('lgPw').value;
+  if(!em||!pw)return lgFail('이메일과 비밀번호를 모두 적어 주세요.');
+  lgFail('');$('lgBtn').disabled=true;$('lgBtn').textContent='로그인 중…';
+  try{await firebase.auth().signInWithEmailAndPassword(em,pw);$('lgPw').value=''}catch(err){lgFail(authMsg(err&&err.code))}
+  finally{$('lgBtn').disabled=false;$('lgBtn').textContent='로그인'}
+});
+$('lgReset').onclick=async()=>{
+  const em=$('lgEmail').value.trim();if(!em)return lgFail('위에 이메일을 먼저 적어 주세요.');
+  try{await firebase.auth().sendPasswordResetEmail(em);lgFail('');toast('비밀번호 재설정 메일을 보냈어요. 메일함을 확인해 주세요.')}catch(err){lgFail(authMsg(err&&err.code))}
+};
+$('logout').onclick=()=>firebase.auth().signOut();
+$('acct').addEventListener('click',async e=>{
+  if(e.target.id==='migNo'){store.set('migrated-'+cloud.user.uid,1);renderAccount()}
+  if(e.target.id==='migBtn'){
+    const mine=localEvents();e.target.disabled=true;e.target.textContent='올리는 중…';
+    try{await pushAll(mine);store.set('migrated-'+cloud.user.uid,1);toast('일정 '+mine.length+'개를 공유 달력에 올렸어요.')}
+    catch(err){cloudErr(err);e.target.disabled=false;e.target.textContent='공유 달력에 올리기'}
+    renderAccount();
+  }
+});
+addEventListener('online',()=>{cloud.offline=false;renderAccount()});
+addEventListener('offline',()=>{cloud.offline=true;renderAccount()});
+
 // ================= 시작 =================
 events=store.get('cal-events',[]);
 events=(Array.isArray(events)?events:[]).map(r=>clean(r||{},String((r&&r.id)||''))).filter(Boolean);
-reindex();render();qPreview();wxInit();
+reindex();render();qPreview();wxInit();cloudInit();
 if(location.hash==='#invest')showTab('inv');
 // 앱을 다시 열 때마다 새 버전이 있는지 확인하고, 있으면 한 번 새로고침
 if('serviceWorker' in navigator){
