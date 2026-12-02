@@ -1,60 +1,60 @@
 {
- "updated": "2026-12-02T13:17+09:00",
+ "updated": "2026-12-02T16:31+09:00",
  "items": [
   {
    "symbol": "379800.KS",
    "name": "KODEX 미국S&P500",
    "market": "KR",
    "currency": "KRW",
-   "date": "2026-12-01",
-   "close": 21880.0,
-   "prev": 21915.0,
-   "change": -35.0,
-   "changePct": -0.16
+   "date": "2026-12-02",
+   "close": 21990.0,
+   "prev": 21880.0,
+   "change": 110.0,
+   "changePct": 0.5
   },
   {
    "symbol": "381170.KS",
    "name": "TIGER 미국테크TOP10 INDXX",
    "market": "KR",
    "currency": "KRW",
-   "date": "2026-12-01",
-   "close": 27210.0,
-   "prev": 27145.0,
-   "change": 65.0,
-   "changePct": 0.24
+   "date": "2026-12-02",
+   "close": 27345.0,
+   "prev": 27210.0,
+   "change": 135.0,
+   "changePct": 0.5
   },
   {
    "symbol": "005930.KS",
    "name": "삼성전자",
    "market": "KR",
    "currency": "KRW",
-   "date": "2026-12-01",
-   "close": 193200.0,
-   "prev": 191700.0,
-   "change": 1500.0,
-   "changePct": 0.78
+   "date": "2026-12-02",
+   "close": 195500.0,
+   "prev": 193200.0,
+   "change": 2300.0,
+   "changePct": 1.19
   },
   {
-   "symbol": "417840.KS",
+   "symbol": "417840.KQ",
    "name": "저스템",
    "market": "KR",
    "currency": "KRW",
-   "date": "2026-12-01",
-   "close": 10360.0,
-   "prev": 10120.0,
-   "change": 240.0,
-   "changePct": 2.37
+   "date": "2026-12-02",
+   "close": 10480.0,
+   "prev": 10360.0,
+   "change": 120.0,
+   "changePct": 1.16
   },
   {
    "symbol": "487230.KS",
    "name": "KODEX 미국AI전력핵심인프라",
    "market": "KR",
    "currency": "KRW",
-   "date": "2026-12-01",
-   "close": 14115.0,
-   "prev": 13685.0,
-   "change": 430.0,
-   "changePct": 3.14
+   "date": "2026-12-02",
+   "close": 14920.0,
+   "prev": 14115.0,
+   "change": 805.0,
+   "changePct": 5.7
   },
   {
    "symbol": "CVS",
