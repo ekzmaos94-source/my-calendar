@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02T16:31+09:00",
+ "updated": "2026-12-03T07:31+09:00",
  "items": [
   {
    "symbol": "379800.KS",
@@ -35,7 +35,7 @@
    "changePct": 1.19
   },
   {
-   "symbol": "417840.KQ",
+   "symbol": "417840.KS",
    "name": "저스템",
    "market": "KR",
    "currency": "KRW",
@@ -61,110 +61,110 @@
    "name": "CVS 헬스",
    "market": "US",
    "currency": "USD",
-   "date": "2026-12-01",
-   "close": 81.0,
-   "prev": 82.55,
-   "change": -1.55,
-   "changePct": -1.88
+   "date": "2026-12-02",
+   "close": 84.2,
+   "prev": 81.0,
+   "change": 3.2,
+   "changePct": 3.95
   },
   {
    "symbol": "GOOGL",
    "name": "알파벳 A",
    "market": "US",
    "currency": "USD",
-   "date": "2026-12-01",
-   "close": 299.98,
-   "prev": 295.16,
-   "change": 4.82,
-   "changePct": 1.63
+   "date": "2026-12-02",
+   "close": 291.63,
+   "prev": 299.98,
+   "change": -8.35,
+   "changePct": -2.78
   },
   {
    "symbol": "BKR",
    "name": "베이커 휴즈",
    "market": "US",
    "currency": "USD",
-   "date": "2026-12-01",
-   "close": 49.52,
-   "prev": 47.89,
-   "change": 1.63,
-   "changePct": 3.4
+   "date": "2026-12-02",
+   "close": 49.2,
+   "prev": 49.52,
+   "change": -0.32,
+   "changePct": -0.65
   },
   {
    "symbol": "FSLR",
    "name": "퍼스트 솔라",
    "market": "US",
    "currency": "USD",
-   "date": "2026-12-01",
-   "close": 155.66,
-   "prev": 147.97,
-   "change": 7.69,
-   "changePct": 5.2
+   "date": "2026-12-02",
+   "close": 151.82,
+   "prev": 155.66,
+   "change": -3.84,
+   "changePct": -2.47
   },
   {
    "symbol": "NVDA",
    "name": "엔비디아",
    "market": "US",
    "currency": "USD",
-   "date": "2026-12-01",
-   "close": 156.67,
-   "prev": 152.55,
-   "change": 4.12,
-   "changePct": 2.7
+   "date": "2026-12-02",
+   "close": 151.72,
+   "prev": 156.67,
+   "change": -4.95,
+   "changePct": -3.16
   },
   {
    "symbol": "BE",
    "name": "블룸 에너지",
    "market": "US",
    "currency": "USD",
-   "date": "2026-12-01",
-   "close": 227.22,
-   "prev": 192.42,
-   "change": 34.8,
-   "changePct": 18.09
+   "date": "2026-12-02",
+   "close": 225.79,
+   "prev": 227.22,
+   "change": -1.43,
+   "changePct": -0.63
   },
   {
    "symbol": "CRCL",
    "name": "서클 인터넷 그룹",
    "market": "US",
    "currency": "USD",
-   "date": "2026-12-01",
-   "close": 49.52,
-   "prev": 48.35,
-   "change": 1.17,
-   "changePct": 2.42
+   "date": "2026-12-02",
+   "close": 50.39,
+   "prev": 49.52,
+   "change": 0.87,
+   "changePct": 1.76
   },
   {
    "symbol": "ALM",
    "name": "알먼티 인더스트리스",
    "market": "US",
    "currency": "USD",
-   "date": "2026-12-01",
-   "close": 8.18,
-   "prev": 7.44,
-   "change": 0.74,
-   "changePct": 9.95
+   "date": "2026-12-02",
+   "close": 8.43,
+   "prev": 8.18,
+   "change": 0.25,
+   "changePct": 3.06
   },
   {
    "symbol": "HIMS",
    "name": "힘스 앤드 허스 헬스",
    "market": "US",
    "currency": "USD",
-   "date": "2026-12-01",
-   "close": 15.51,
-   "prev": 15.42,
-   "change": 0.09,
-   "changePct": 0.58
+   "date": "2026-12-02",
+   "close": 15.16,
+   "prev": 15.51,
+   "change": -0.35,
+   "changePct": -2.26
   },
   {
    "symbol": "IREN",
    "name": "아이렌",
    "market": "US",
    "currency": "USD",
-   "date": "2026-12-01",
-   "close": 15.78,
-   "prev": 14.89,
-   "change": 0.89,
-   "changePct": 5.98
+   "date": "2026-12-02",
+   "close": 16.26,
+   "prev": 15.78,
+   "change": 0.48,
+   "changePct": 3.04
   }
  ],
  "failed": []
